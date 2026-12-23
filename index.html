@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Privacy: this page may only load its own files and can't open any network connection (connect-src 'none'). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; font-src 'self' file:; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="21 questions about the apps, sites and operating systems you use. Get your OPSEC level from 0 to 100. Runs 100% in your browser.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#030806">
+  <title>What is my Opsec Level?</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23030806'/%3E%3Cpath d='M14 20l14 12-14 12' fill='none' stroke='%2339ff6a' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='32' y='40' width='18' height='6' rx='2' fill='%2339ff6a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="rain" class="rain" aria-hidden="true"></canvas>
+  <div class="crt" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <span class="brand" aria-hidden="true">opsec<span class="blink">_</span>lvl</span>
+    <span class="local"><span class="dot" aria-hidden="true"></span>LOCAL ONLY · NOTHING SENT</span>
+    <button id="fx-toggle" class="chip" type="button" aria-pressed="true" title="Turn animations on or off">FX: ON</button>
+  </header>
+
+  <main id="app">
+    <noscript><p class="panel">This site needs JavaScript to calculate your level. It all runs locally on your device; nothing is sent anywhere.</p></noscript>
+
+    <!-- ============================================================ BOOT -->
+    <section id="screen-boot" class="screen screen-boot" aria-labelledby="title">
+      <h1 id="title" class="title glitch" data-text="WHAT IS MY OPSEC LEVEL?" tabindex="-1">WHAT IS MY OPSEC LEVEL?</h1>
+      <p class="subtitle">21 questions about the apps, sites and operating systems you use.<br>Get your OPSEC level from <b>0</b> to <b>100</b>, then flex it.</p>
+
+      <div class="term">
+        <div class="term-bar"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title">boot — opsec-scan</span></div>
+        <pre id="boot-log" class="term-body boot-log"></pre>
+      </div>
+
+      <button id="start" class="btn btn-primary btn-big" type="button">&gt; START SCAN<span class="cursor" aria-hidden="true"></span></button>
+      <p class="hint">About 3 minutes<span class="kbd-hint"> · use keys <kbd>1</kbd>–<kbd>7</kbd> to answer, <kbd>←</kbd> to go back</span></p>
+    </section>
+
+    <!-- ============================================================ QUIZ -->
+    <section id="screen-quiz" class="screen screen-quiz" aria-labelledby="q-prompt" hidden>
+      <div class="progress">
+        <div class="progress-text">
+          <span id="q-section" class="q-section">SYSTEM</span>
+          <span id="q-count" class="q-count">01 / 21</span>
+        </div>
+        <div class="bar" aria-hidden="true"><div id="q-bar" class="bar-fill"></div></div>
+      </div>
+
+      <div class="term">
+        <div class="term-bar"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title">opsec-scan — bash</span></div>
+        <div class="term-body">
+          <p class="cmd" aria-hidden="true"><span class="prompt">root@opsec:~$</span> <span id="q-cmd"></span></p>
+          <h2 id="q-prompt" class="q-prompt" tabindex="-1"><span id="q-prompt-sr" class="sr-only"></span><span id="q-prompt-typed" aria-hidden="true"></span></h2>
+          <p id="q-why" class="q-why"></p>
+          <div id="q-options" class="options" role="group" aria-labelledby="q-prompt-sr"></div>
+        </div>
+      </div>
+
+      <div class="quiz-nav">
+        <button id="back" class="btn btn-ghost" type="button">&lt; BACK</button>
+        <span class="hint">Pick the one you use the most.</span>
+      </div>
+    </section>
+
+    <!-- ============================================================ SCAN -->
+    <section id="screen-scan" class="screen screen-scan" aria-labelledby="scan-title" hidden>
+      <h2 id="scan-title" class="scan-title" tabindex="-1">ANALYZING YOUR FOOTPRINT<span class="cursor" aria-hidden="true"></span></h2>
+      <div class="term">
+        <div class="term-bar"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title">opsec-scan — analyze</span></div>
+        <pre id="scan-log" class="term-body scan-log" aria-hidden="true"></pre>
+      </div>
+      <div class="bar bar-thick" aria-hidden="true"><div id="scan-bar" class="bar-fill"></div></div>
+      <button id="scan-skip" class="btn btn-ghost" type="button">SKIP &gt;&gt;</button>
+    </section>
+
+    <!-- ========================================================== RESULT -->
+    <section id="screen-result" class="screen screen-result" aria-labelledby="r-heading" hidden>
+      <div class="hero">
+        <h2 id="r-heading" class="hero-label" tabindex="-1">YOUR OPSEC LEVEL</h2>
+        <p class="hero-level"><span id="r-level" class="level-num">0</span><span class="level-of">/100</span></p>
+        <p id="r-rank" class="rank glitch" data-text=""></p>
+        <p id="r-line" class="rank-line"></p>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3 class="panel-title">// BREAKDOWN</h3>
+          <ul id="r-cats" class="cats"></ul>
+        </div>
+        <div class="panel">
+          <h3 class="panel-title">// UPGRADE PATHS</h3>
+          <ol id="r-tips" class="tips"></ol>
+          <p id="r-perfect" class="perfect" hidden>Nothing left to upgrade. You are the threat model.</p>
+        </div>
+      </div>
+
+      <div class="panel share">
+        <h3 class="panel-title">// SHARE YOUR FLEX</h3>
+        <div class="share-grid">
+          <div class="card-frame">
+            <img id="card-preview" class="card-preview" alt="Your OPSEC level card" width="1080" height="1350">
+          </div>
+          <div class="share-controls">
+            <label for="alias" class="field-label">Hacker alias <span class="muted">(optional, shown on the picture)</span></label>
+            <input id="alias" class="field" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ANONYMOUS">
+            <div class="btn-row">
+              <button id="save" class="btn btn-primary" type="button">SAVE PNG</button>
+              <button id="copy" class="btn" type="button" hidden>COPY IMAGE</button>
+              <button id="share" class="btn" type="button" hidden>SHARE</button>
+            </div>
+            <p id="share-status" class="status-msg" role="status" aria-live="polite"></p>
+            <p class="fine">The picture is drawn right here in your browser. It only shows your level, rank, category scores, alias and the date, never your answers. On a phone you can also long-press it to save.</p>
+          </div>
+        </div>
+      </div>
+
+      <details class="panel how">
+        <summary>How is my level calculated?</summary>
+        <ul class="how-list">
+          <li>Each of the 21 answers is worth <b>0–10 points</b>. The best answer to every question is worth 10.</li>
+          <li>Some questions matter more. Your computer OS, phone OS, browser, messaging app, passwords and 2FA count <b>×3</b>. DNS, documents, maps and app permissions count <b>×1</b>. Everything else counts <b>×2</b>.</li>
+          <li>Your level is your weighted points as a share of the maximum, from <b>0 to 100</b>. Each category bar uses the same formula.</li>
+          <li>Upgrade paths are the changes that would raise your level the most, with the level you'd reach.</li>
+          <li>Everything is calculated by the JavaScript on this page (<code>js/scoring.js</code>). Nothing is sent or saved.</li>
+        </ul>
+        <p class="how-ranks-title">Ranks</p>
+        <ul id="how-ranks" class="how-ranks"></ul>
+      </details>
+
+      <div class="result-actions">
+        <button id="retake" class="btn btn-ghost" type="button">&gt; RETAKE SCAN</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Runs 100% in your browser · no cookies · no analytics · your answers are never sent anywhere. Don't trust us: once the page has loaded, turn off your Wi-Fi and it still works.</p>
+    <p class="muted">Not affiliated with any product named here. This is general guidance for fun and learning, not a security guarantee.</p>
+  </footer>
+
+  <script src="js/questions.js" defer></script>
+  <script src="js/scoring.js" defer></script>
+  <script src="js/effects.js" defer></script>
+  <script src="js/card.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
